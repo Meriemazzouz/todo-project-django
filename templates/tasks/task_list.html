@@ -1,0 +1,259 @@
+```html
+{% extends 'tasks/base.html' %}
+{% block content %}
+
+<!-- Alertes -->
+{% for alerte in alertes %}
+<div class="alert alert-{{ alerte.type }} alert-dismissible fade show rounded-3 shadow-sm mb-3">
+    {{ alerte.msg }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endfor %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">📋 Mes Tâches</h2>
+    {% if profile.is_secretaire %}
+    <a href="{% url 'task_create' %}" class="btn btn-primary px-4 fw-semibold">
+        ➕ Ajouter une tâche
+    </a>
+    {% endif %}
+</div>
+
+<!-- Compteurs -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="card border-0 shadow-sm text-white text-center py-3"
+             style="background: linear-gradient(135deg, #667eea, #764ba2);">
+            <div style="font-size:28px">📌</div>
+            <h6 class="mt-1">Total</h6>
+            <h2 class="fw-bold">{{ total }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card border-0 shadow-sm text-white text-center py-3"
+             style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+            <div style="font-size:28px">✅</div>
+            <h6 class="mt-1">Terminées</h6>
+            <h2 class="fw-bold">{{ tasks_terminees }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card border-0 shadow-sm text-white text-center py-3"
+             style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+            <div style="font-size:28px">⏳</div>
+            <h6 class="mt-1">En cours</h6>
+            <h2 class="fw-bold">{{ tasks_en_cours }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card border-0 shadow-sm text-white text-center py-3"
+             style="background: linear-gradient(135deg, #cb2d3e, #ef473a);">
+            <div style="font-size:28px">⚠️</div>
+            <h6 class="mt-1">En retard</h6>
+            <h2 class="fw-bold">{{ tasks_en_retard }}</h2>
+        </div>
+    </div>
+</div>
+
+<!-- Recherche + Filtres + Tri -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">🔍 Recherche</label>
+                <input type="text" name="recherche" value="{{ recherche }}"
+                       class="form-control rounded-3"
+                       placeholder="Titre ou description...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">🏷️ Statut</label>
+                <select name="filtre" class="form-select rounded-3">
+                    <option value="tous" {% if filtre == 'tous' %}selected{% endif %}>Toutes</option>
+                    <option value="terminees" {% if filtre == 'terminees' %}selected{% endif %}>✅ Terminées</option>
+                    <option value="en_cours" {% if filtre == 'en_cours' %}selected{% endif %}>⏳ En cours</option>
+                    <option value="urgentes" {% if filtre == 'urgentes' %}selected{% endif %}>🔴 Urgentes</option>
+                    <option value="en_retard" {% if filtre == 'en_retard' %}selected{% endif %}>⚠️ En retard</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">📊 Tri</label>
+                <select name="tri" class="form-select rounded-3">
+                    <option value="-date_creation" {% if tri == '-date_creation' %}selected{% endif %}>Plus récent</option>
+                    <option value="date_creation" {% if tri == 'date_creation' %}selected{% endif %}>Plus ancien</option>
+                    <option value="titre" {% if tri == 'titre' %}selected{% endif %}>A → Z</option>
+                    <option value="-titre" {% if tri == '-titre' %}selected{% endif %}>Z → A</option>
+                    <option value="priorite" {% if tri == 'priorite' %}selected{% endif %}>Priorité</option>
+                    <option value="date_echeance" {% if tri == 'date_echeance' %}selected{% endif %}>Échéance</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">📅 Date début</label>
+                <input type="date" name="date_debut" value="{{ date_debut }}" class="form-control rounded-3">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">📅 Date fin</label>
+                <input type="date" name="date_fin" value="{{ date_fin }}" class="form-control rounded-3">
+            </div>
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary rounded-3 flex-fill">🔍</button>
+                <a href="{% url 'task_list' %}" class="btn btn-outline-secondary rounded-3">↺</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Liste des tâches -->
+{% if tasks %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead style="background: linear-gradient(135deg, #667eea, #764ba2);" class="text-white">
+                <tr>
+                    <th class="py-3 px-4">📌 Titre</th>
+                    <th class="py-3">📄 Description</th>
+                    <th class="py-3">🎯 Priorité</th>
+                    <th class="py-3">🏷️ Statut</th>
+                    <th class="py-3">📅 Échéance</th>
+                    <th class="py-3">👤 Assigné à</th>
+                    <th class="py-3 text-center">⚙️ Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for task in tasks %}
+                <tr class="{% if task.terminee %}task-terminee{% else %}task-non-terminee{% endif %}">
+                    <td class="py-3 px-4 fw-semibold">
+                        {{ task.titre }}
+                        {% if task.is_en_retard %}
+                            <span class="badge bg-danger ms-1">⚠️ En retard</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 text-muted">{{ task.description|truncatechars:40 }}</td>
+                    <td class="py-3">
+                        {% if task.priorite == 'urgente' %}
+                            <span class="badge bg-danger">🔴 Urgente</span>
+                        {% elif task.priorite == 'haute' %}
+                            <span class="badge bg-warning text-dark">🟠 Haute</span>
+                        {% elif task.priorite == 'normale' %}
+                            <span class="badge bg-primary">🔵 Normale</span>
+                        {% else %}
+                            <span class="badge bg-secondary">⚪ Basse</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3">
+                        {% if task.terminee %}
+                            <span class="badge bg-success">✅ Terminée</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">⏳ En cours</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- ── Colonne Échéance avec badge Décalée ── -->
+                    <td class="py-3">
+                        {% if task.date_echeance %}
+                            <span class="{% if task.is_en_retard %}text-danger fw-bold{% else %}text-muted{% endif %}">
+                                {{ task.date_echeance|date:"d/m/Y" }}
+                            </span>
+                            {% if task.decalee %}
+                                <br><span class="badge bg-warning text-dark mt-1">📅 Décalée (congé)</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- ── Colonne Assigné à avec badge Cédée (visible pour tous) ── -->
+                    <td class="py-3">
+                        {% if profile.is_directeur or profile.is_secretaire %}
+                            <span class="badge bg-secondary">{{ task.assigne_a.username|default:"—" }}</span>
+                        {% endif %}
+                        {% if task.cedee_a %}
+                            <br><span class="badge bg-info text-dark mt-1">🔄 Cédée à {{ task.cedee_a }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="py-3 text-center">
+
+                        {% if profile.is_user and task.assigne_a == request.user %}
+                        <a href="{% url 'task_toggle' task.pk %}"
+                           class="btn btn-sm btn-outline-success me-1" title="Marquer terminée">✔</a>
+                        {% endif %}
+
+                        {% if profile.is_secretaire %}
+                        <a href="{% url 'task_update' task.pk %}"
+                           class="btn btn-sm btn-outline-primary me-1" title="Modifier">✏️</a>
+                        <a href="{% url 'task_ceder' task.pk %}"
+                           class="btn btn-sm btn-outline-warning me-1" title="Céder">🔄</a>
+                        <a href="{% url 'task_decaler' task.pk %}"
+                           class="btn btn-sm btn-outline-info me-1" title="Décaler date">📅</a>
+                        <a href="{% url 'task_delete' task.pk %}"
+                           class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('Supprimer cette tâche ?')"
+                           title="Supprimer">🗑️</a>
+                        {% endif %}
+
+                        {% if profile.is_directeur and task.terminee and task.statut_validation == 'en_attente' %}
+                        <a href="{% url 'task_valider' task.pk %}"
+                           class="btn btn-sm btn-outline-success" title="Valider">👑</a>
+                        {% endif %}
+
+                        {% if profile.is_directeur and not task.terminee %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if tasks.has_other_pages %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if tasks.has_previous %}
+        <li class="page-item">
+            <a class="page-link rounded-3 me-1"
+               href="?page={{ tasks.previous_page_number }}&recherche={{ recherche }}&filtre={{ filtre }}&tri={{ tri }}&date_debut={{ date_debut }}&date_fin={{ date_fin }}">
+               ← Précédent
+            </a>
+        </li>
+        {% endif %}
+        {% for num in tasks.paginator.page_range %}
+        <li class="page-item {% if tasks.number == num %}active{% endif %}">
+            <a class="page-link rounded-3 me-1"
+               href="?page={{ num }}&recherche={{ recherche }}&filtre={{ filtre }}&tri={{ tri }}&date_debut={{ date_debut }}&date_fin={{ date_fin }}">
+               {{ num }}
+            </a>
+        </li>
+        {% endfor %}
+        {% if tasks.has_next %}
+        <li class="page-item">
+            <a class="page-link rounded-3"
+               href="?page={{ tasks.next_page_number }}&recherche={{ recherche }}&filtre={{ filtre }}&tri={{ tri }}&date_debut={{ date_debut }}&date_fin={{ date_fin }}">
+               Suivant →
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+        <div style="font-size:64px">📭</div>
+        <h4 class="mt-3 text-muted">Aucune tâche trouvée</h4>
+        <p class="text-muted">Essayez un autre filtre ou ajoutez une nouvelle tâche.</p>
+        {% if profile.is_secretaire %}
+        <a href="{% url 'task_create' %}" class="btn btn-primary px-4">➕ Ajouter une tâche</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+```

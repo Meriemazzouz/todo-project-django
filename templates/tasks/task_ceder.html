@@ -1,0 +1,53 @@
+{% extends 'tasks/base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-3">
+  <div class="col-md-6">
+    <div class="card shadow-lg border-0 rounded-4">
+      <div class="card-body p-5">
+        <div class="text-center mb-4">
+          <div style="font-size:48px">🔄</div>
+          <h3 class="fw-bold mt-2">Céder la tâche</h3>
+        </div>
+
+        <div class="card bg-light border-0 rounded-3 p-3 mb-4">
+          <p class="mb-1"><strong>📌 Tâche :</strong> {{ task.titre }}</p>
+          <p class="mb-0"><strong>📅 Échéance :</strong>
+            {% if task.date_echeance %}
+                {{ task.date_echeance|date:"d/m/Y" }}
+            {% else %}
+                Non définie
+            {% endif %}
+          </p>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">👤 Céder à</label>
+            {{ form.cede_a }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">💬 Motif de cession</label>
+            {{ form.motif }}
+          </div>
+          <div class="mb-4 form-check">
+            {{ form.urgent }}
+            <label class="form-check-label fw-semibold ms-2">🔴 Tâche urgente</label>
+          </div>
+          {% if form.errors %}
+          <div class="alert alert-danger rounded-3">Veuillez corriger les erreurs.</div>
+          {% endif %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning btn-lg flex-fill fw-bold rounded-3">
+                🔄 Céder la tâche
+            </button>
+            <a href="{% url 'task_list' %}" class="btn btn-outline-secondary btn-lg flex-fill rounded-3">
+                ❌ Annuler
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

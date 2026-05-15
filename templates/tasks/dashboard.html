@@ -1,0 +1,195 @@
+{% extends 'tasks/base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">📊 Dashboard</h2>
+    <a href="{% url 'task_list' %}" class="btn btn-outline-primary rounded-3">
+        📋 Mes Tâches
+    </a>
+</div>
+
+<!-- Statistiques générales -->
+<div class="row g-3 mb-4">
+    <div class="col-md-2 col-sm-6">
+        <div class="card border-0 shadow-sm text-white text-center py-3"
+             style="background: linear-gradient(135deg, #667eea, #764ba2);">
+            <div style="font-size:28px">📌</div>
+            <h6 class="mt-1">Total</h6>
+            <h2 class="fw-bold">{{ total }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card border-0 shadow-sm text-white text-center py-3"
+             style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+            <div style="font-size:28px">✅</div>
+            <h6 class="mt-1">Terminées</h6>
+            <h2 class="fw-bold">{{ terminees }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card border-0 shadow-sm text-white text-center py-3"
+             style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+            <div style="font-size:28px">⏳</div>
+            <h6 class="mt-1">En cours</h6>
+            <h2 class="fw-bold">{{ en_cours }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card border-0 shadow-sm text-white text-center py-3"
+             style="background: linear-gradient(135deg, #f7971e, #ffd200);">
+            <div style="font-size:28px">🔴</div>
+            <h6 class="mt-1">Urgentes</h6>
+            <h2 class="fw-bold">{{ urgentes }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card border-0 shadow-sm text-white text-center py-3"
+             style="background: linear-gradient(135deg, #cb2d3e, #ef473a);">
+            <div style="font-size:28px">⚠️</div>
+            <h6 class="mt-1">En retard</h6>
+            <h2 class="fw-bold">{{ en_retard }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card border-0 shadow-sm text-white text-center py-3"
+             style="background: linear-gradient(135deg, #1a1a2e, #16213e);">
+            <div style="font-size:28px">📈</div>
+            <h6 class="mt-1">Taux</h6>
+            <h2 class="fw-bold">{{ taux }}%</h2>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques -->
+<div class="row g-3 mb-4">
+    <!-- Graphique statut -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">📊 Statut des tâches</h5>
+                <canvas id="chartStatut" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Graphique priorité -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">🎯 Tâches par priorité</h5>
+                <canvas id="chartPriorite" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Taux de complétion -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="fw-bold mb-3">🏆 Taux de complétion global</h5>
+        <div class="progress" style="height: 30px; border-radius: 15px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated"
+                 style="width: {{ taux }}%; background: linear-gradient(135deg, #11998e, #38ef7d); border-radius: 15px;">
+                {{ taux }}%
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats par utilisateur (directeur seulement) -->
+{% if profile.is_directeur and stats_users %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="fw-bold mb-3">👥 Statistiques par utilisateur</h5>
+        <div class="table-responsive">
+        <table class="table table-hover">
+            <thead style="background: linear-gradient(135deg, #667eea, #764ba2);" class="text-white">
+                <tr>
+                    <th class="py-3 px-4">👤 Utilisateur</th>
+                    <th class="py-3 text-center">📌 Total</th>
+                    <th class="py-3 text-center">✅ Terminées</th>
+                    <th class="py-3 text-center">⏳ En cours</th>
+                    <th class="py-3 text-center">🔴 Urgentes</th>
+                    <th class="py-3 text-center">📈 Progression</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for stat in stats_users %}
+            <tr>
+                <td class="py-3 px-4 fw-semibold">{{ stat.username }}</td>
+                <td class="py-3 text-center">{{ stat.total }}</td>
+                <td class="py-3 text-center">
+                    <span class="badge bg-success">{{ stat.terminees }}</span>
+                </td>
+                <td class="py-3 text-center">
+                    <span class="badge bg-warning text-dark">{{ stat.en_cours }}</span>
+                </td>
+                <td class="py-3 text-center">
+                    <span class="badge bg-danger">{{ stat.urgentes }}</span>
+                </td>
+                <td class="py-3" style="min-width:150px">
+                    {% if stat.total > 0 %}
+                    {% widthratio stat.terminees stat.total 100 as pct %}
+                    <div class="progress" style="height:20px; border-radius:10px;">
+                        <div class="progress-bar"
+                             style="width:{{ pct }}%; background: linear-gradient(135deg, #11998e, #38ef7d);">
+                            {{ pct }}%
+                        </div>
+                    </div>
+                    {% else %}
+                    <span class="text-muted">Aucune tâche</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Graphique statut
+new Chart(document.getElementById('chartStatut'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Terminées', 'En cours'],
+        datasets: [{
+            data: [{{ terminees }}, {{ en_cours }}],
+            backgroundColor: ['#38ef7d', '#f5576c'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+
+// Graphique priorité
+new Chart(document.getElementById('chartPriorite'), {
+    type: 'bar',
+    data: {
+        labels: ['Basse', 'Normale', 'Haute', 'Urgente'],
+        datasets: [{
+            label: 'Nombre de tâches',
+            data: [
+                {{ stats_priorite.basse }},
+                {{ stats_priorite.normale }},
+                {{ stats_priorite.haute }},
+                {{ stats_priorite.urgente }}
+            ],
+            backgroundColor: ['#38ef7d', '#667eea', '#f7971e', '#ef473a'],
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+</script>
+{% endblock %}

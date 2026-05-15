@@ -1,0 +1,41 @@
+{% extends 'tasks/base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5">
+    <div class="card shadow-lg border-0 rounded-4">
+      <div class="card-body p-5">
+        <div class="text-center mb-4">
+          <div style="font-size:48px">🔐</div>
+          <h3 class="fw-bold mt-2">Connexion</h3>
+          <p class="text-muted">Bienvenue ! Connectez-vous pour continuer</p>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">👤 Nom d'utilisateur</label>
+            <input type="text" name="username" class="form-control form-control-lg rounded-3"
+                   placeholder="Votre nom d'utilisateur" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">🔒 Mot de passe</label>
+            <input type="password" name="password" class="form-control form-control-lg rounded-3"
+                   placeholder="Votre mot de passe" required>
+          </div>
+          {% if form.errors %}
+          <div class="alert alert-danger rounded-3">
+            Identifiants incorrects. Veuillez réessayer.
+          </div>
+          {% endif %}
+          <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-bold">
+            🚀 Se connecter
+          </button>
+        </form>
+        <hr class="my-4">
+        <p class="text-center mb-0">
+          Pas de compte ? <a href="{% url 'register' %}" class="text-success fw-semibold">Créer un compte</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

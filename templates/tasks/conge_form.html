@@ -1,0 +1,45 @@
+{% extends 'tasks/base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-3">
+  <div class="col-md-6">
+    <div class="card shadow-lg border-0 rounded-4">
+      <div class="card-body p-5">
+        <div class="text-center mb-4">
+          <div style="font-size:48px">🏖️</div>
+          <h3 class="fw-bold mt-2">Demande de congé</h3>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">📁 Type de congé</label>
+            {{ form.type_conge }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">📅 Date de début</label>
+            {{ form.date_debut }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">📅 Date de fin</label>
+            {{ form.date_fin }}
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">💬 Motif</label>
+            {{ form.motif }}
+          </div>
+          {% if form.errors %}
+          <div class="alert alert-danger rounded-3">Veuillez corriger les erreurs.</div>
+          {% endif %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success btn-lg flex-fill fw-bold rounded-3">
+                💾 Envoyer la demande
+            </button>
+            <a href="{% url 'conge_list' %}" class="btn btn-outline-secondary btn-lg flex-fill rounded-3">
+                ❌ Annuler
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

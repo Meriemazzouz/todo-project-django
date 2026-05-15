@@ -1,0 +1,58 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Tâches à valider{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">👑 Tâches à valider</h2>
+
+    {% if tasks %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Titre</th>
+                    <th>Assignée à</th>
+                    <th>Priorité</th>
+                    <th>Date échéance</th>
+                    <th>Créée par</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ task.titre }}</td>
+                    <td>{{ task.assigne_a.username|default:"—" }}</td>
+                    <td>
+                        {% if task.priorite == 'urgente' %}
+                            <span class="badge bg-danger">🔴 Urgente</span>
+                        {% elif task.priorite == 'haute' %}
+                            <span class="badge bg-warning text-dark">🟠 Haute</span>
+                        {% elif task.priorite == 'normale' %}
+                            <span class="badge bg-info text-dark">🔵 Normale</span>
+                        {% else %}
+                            <span class="badge bg-secondary">⚪ Basse</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ task.date_echeance|default:"—" }}</td>
+                    <td>{{ task.user.username }}</td>
+                    <td>
+                        <a href="{% url 'task_valider' task.pk %}" class="btn btn-sm btn-primary">
+                            ✅ Valider / Rejeter
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-success">
+            ✅ Aucune tâche en attente de validation.
+        </div>
+    {% endif %}
+
+    <a href="{% url 'task_list' %}" class="btn btn-secondary mt-3">⬅ Retour</a>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'tasks/base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-3">
+  <div class="col-md-6">
+    <div class="card shadow-lg border-0 rounded-4">
+      <div class="card-body p-5">
+        <div class="text-center mb-4">
+          <div style="font-size:48px">
+            {% if titre_page == 'Ajouter une tâche' %}➕{% else %}✏️{% endif %}
+          </div>
+          <h3 class="fw-bold mt-2">{{ titre_page }}</h3>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">📌 Titre</label>
+            {{ form.titre }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">📄 Description</label>
+            {{ form.description }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">🔥 Priorité</label>
+            {{ form.priorite }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">📅 Date d'échéance</label>
+            {{ form.date_echeance }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">👤 Assigner à</label>
+            {{ form.assigne_a }}
+          </div>
+          <div class="mb-4 form-check">
+            {{ form.terminee }}
+            <label class="form-check-label fw-semibold ms-2">✅ Marquer comme terminée</label>
+          </div>
+
+          {% if form.errors %}
+          <div class="alert alert-danger rounded-3">
+            Veuillez corriger les erreurs ci-dessus.
+          </div>
+          {% endif %}
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success btn-lg flex-fill fw-bold rounded-3">
+              💾 Enregistrer
+            </button>
+            <a href="{% url 'task_list' %}" class="btn btn-outline-secondary btn-lg flex-fill rounded-3">
+              ❌ Annuler
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
